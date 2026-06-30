@@ -1,4 +1,6 @@
-from common.constants import BUFFER_SIZE, ENCODING
+from common.utils import receive_packet, send_packet
+from common.protocol import PacketType
+
 
 
 def handle_client(client_socket, client_address):
@@ -6,20 +8,26 @@ def handle_client(client_socket, client_address):
 
     try:
         while True:
-            data = client_socket.recv(BUFFER_SIZE)
+            
+            packet = receive_packet(client_socket)
 
-            if not data:
+            if packet is None:
                 print(f"[DISCONNECTED] {client_address}")
                 break
+            print(f"[{client_address}] {packet}")
 
-            message = data.decode(ENCODING)
+            response = {
+                "type": PacketType.SUCCESS.value,
+                "payload": {
+                    "message": "Packet received"
+                }
+            }
 
-            print(f"[{client_address}] {message}")
-
-            client_socket.send("Message received".encode(ENCODING))
+            send_packet(client_socket, response)
 
     except Exception as error:
         print(f"[ERROR] {client_address}: {error}")
 
     finally:
         client_socket.close()
+        print(f"[CLOSED] {client_address}")

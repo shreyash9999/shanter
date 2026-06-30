@@ -3,9 +3,10 @@ import socket
 from common.constants import (
     SERVER_HOST,
     SERVER_PORT,
-    BUFFER_SIZE,
-    ENCODING,
 )
+
+from common.utils import send_packet, receive_packet
+from common.protocol import PacketType
 
 
 def start_client():
@@ -21,11 +22,18 @@ def start_client():
             if message.lower() == "exit":
                 break
 
-            client_socket.send(message.encode(ENCODING))
+            packet = {
+                "type": PacketType.MESSAGE.value,
+                "payload": {
+                    "message": message
+                }
+            }
 
-            response = client_socket.recv(BUFFER_SIZE)
+            send_packet(client_socket, packet)
 
-            print(response.decode(ENCODING))
+            response = receive_packet(client_socket)
+
+            print(response)
 
     except Exception as error:
         print(f"Error: {error}")
