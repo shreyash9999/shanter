@@ -1,11 +1,10 @@
-from enum import Enum
 
 
-class PacketType(Enum):
+class PacketType:
     SIGNUP = "SIGNUP"
     LOGIN = "LOGIN"
 
-    SEARCH = "SEARCH"
+    SEARCH_USER = "SEARCH_USER"
 
     MESSAGE = "MESSAGE"
 
@@ -13,3 +12,23 @@ class PacketType(Enum):
     ERROR = "ERROR"
 
     DISCONNECT = "DISCONNECT"
+
+
+def success_packet(message: str, **payload):
+    return {
+        "type": PacketType.SUCCESS,
+        "payload": {
+            "message": message,
+            **payload,
+        },
+    }
+
+
+def error_packet(message: str, **payload):
+    return {
+        "type": PacketType.ERROR,
+        "payload": {
+            "message": message,
+            **payload,
+        },
+    }

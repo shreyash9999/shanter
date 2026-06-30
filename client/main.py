@@ -1,12 +1,9 @@
 import socket
 
-from common.constants import (
-    SERVER_HOST,
-    SERVER_PORT,
-)
+from client.auth import signup, login
 
-from common.utils import send_packet, receive_packet
-from common.protocol import PacketType
+from common.constants import SERVER_HOST, SERVER_PORT
+from client.auth import signup
 
 
 def start_client():
@@ -17,23 +14,26 @@ def start_client():
         print(f"Connected to {SERVER_HOST}:{SERVER_PORT}")
 
         while True:
-            message = input("> ")
+            print("\n" + "=" * 30)
+            print("        SHANTER")
+            print("=" * 30)
+            print("1. Sign Up")
+            print("2. Login")
+            print("3. Exit")
 
-            if message.lower() == "exit":
+            choice = input("\nChoice: ").strip()
+
+            if choice == "1":
+                signup(client_socket)
+
+            elif choice == "2":
+                login(client_socket)
+
+            elif choice == "3":
                 break
 
-            packet = {
-                "type": PacketType.MESSAGE.value,
-                "payload": {
-                    "message": message
-                }
-            }
-
-            send_packet(client_socket, packet)
-
-            response = receive_packet(client_socket)
-
-            print(response)
+            else:
+                print("\nInvalid choice.\n")
 
     except Exception as error:
         print(f"Error: {error}")
