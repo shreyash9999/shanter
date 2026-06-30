@@ -58,3 +58,17 @@ class AuthHandler:
             "Login successful",
             username=username,
         )
+    
+
+    def handle_search_users(self, query: str):
+        query = query.strip()
+
+        if not query:
+            return error_packet("Search query cannot be empty")
+
+        users = self.database.search_users(query)
+
+        return success_packet(
+            "Users found",
+            users=users,
+        )
