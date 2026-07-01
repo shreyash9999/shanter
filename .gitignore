@@ -1,5 +1,8 @@
-# Virtual Environment
+# Virtual environments
+.venv/
 venv/
+test-env/
+env/
 
 # Python
 __pycache__/
@@ -22,4 +25,9 @@ data/*.db
 # Environment Variables
 .env
 
+*.egg-info/
+
+# Build artifacts
+dist/
+build/
 *.egg-info/
