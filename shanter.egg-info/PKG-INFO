@@ -1,0 +1,8 @@
+Metadata-Version: 2.4
+Name: shanter
+Version: 1.0.0
+Summary: Cross-platform terminal chat application
+Author: Shreyash Dongare
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: bcrypt

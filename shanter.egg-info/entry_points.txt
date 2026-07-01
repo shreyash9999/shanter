@@ -1,0 +1,2 @@
+[console_scripts]
+shanter = client.cli:main

@@ -1,3 +1,6 @@
+VERSION = "1.0.0"
+
+import os
 import socket
 import threading
 
@@ -12,6 +15,23 @@ from common.protocol import PacketType
 from common.utils import send_packet
 
 
+def print_help():
+    print(
+        """
+Available commands:
+
+register   Create a new account
+login      Login to your account
+search     Search users
+chat       Send a message
+logout     Logout
+whoami     Show current user
+help       Show this help
+exit       Exit SHANTER
+"""
+    )
+
+
 def start_client():
     client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -19,7 +39,15 @@ def start_client():
     response_manager = ResponseManager()
 
     try:
-        client_socket.connect((SERVER_HOST, SERVER_PORT))
+        try:
+            client_socket.connect((SERVER_HOST, SERVER_PORT))
+        except ConnectionRefusedError:
+            print("\n❌ Could not connect to the SHANTER server.")
+            print(f"Expected server: {SERVER_HOST}:{SERVER_PORT}")
+            print("Start the server first using:")
+            print("python3 -m server.main\n")
+            return
+
         print(f"Connected to {SERVER_HOST}:{SERVER_PORT}")
 
         listener_thread = threading.Thread(
@@ -29,69 +57,104 @@ def start_client():
         )
         listener_thread.start()
 
+        print_help()
+
         while True:
+            command = input("\nshanter> ").strip().lower()
 
-            if not state.logged_in:
+            if command == "help":
+                print_help()
 
-                print("\n==============================")
-                print("        SHANTER")
-                print("==============================")
-                print("1. Sign Up")
-                print("2. Login")
-                print("3. Exit")
+            elif command == "register":
+                signup(client_socket, response_manager)
 
-                choice = input("\nChoice: ").strip()
+            elif command == "login":
+                if state.logged_in:
+                    print("Already logged in.")
+                    continue
 
-                if choice == "1":
-                    signup(client_socket, response_manager)
+                response = login(client_socket, response_manager)
 
-                elif choice == "2":
-                    response = login(client_socket, response_manager)
+                if response.get("type") == PacketType.SUCCESS:
+                    state.logged_in = True
+                    state.username = response["payload"]["username"]
 
-                    if response.get("type") == PacketType.SUCCESS:
-                        state.logged_in = True
-                        state.username = response["payload"]["username"]
+            elif command.startswith("search"):
+                if not state.logged_in:
+                    print("Please login first.")
+                    continue
 
-                elif choice == "3":
-                    break
+                parts = command.split(maxsplit=1)
 
+                if len(parts) == 2:
+                    search_users(
+                        client_socket,
+                        response_manager,
+                        parts[1],
+                    )
                 else:
-                    print("\nInvalid choice.\n")
+                    search_users(
+                        client_socket,
+                        response_manager,
+                    )
+            elif command.startswith("chat"):
+                if not state.logged_in:
+                    print("Please login first.")
+                    continue
+
+                parts = command.split(maxsplit=1)
+
+                if len(parts) == 2:
+                    chat(
+                        client_socket,
+                        response_manager,
+                        parts[1],
+                    )
+                else:
+                    chat(
+                        client_socket,
+                        response_manager,
+                    )
+
+            elif command == "logout":
+                if not state.logged_in:
+                    print("You are not logged in.")
+                    continue
+
+                packet = {
+                    "type": PacketType.LOGOUT,
+                    "payload": {},
+                }
+
+                send_packet(client_socket, packet)
+
+                response = response_manager.wait()
+
+                print(response["payload"]["message"])
+
+                state.logged_in = False
+                state.username = None
+
+            elif command == "whoami":
+                if state.logged_in:
+                    print(f"Logged in as: {state.username}")
+                else:
+                    print("Not logged in.")
+
+            elif command == "exit":
+                break
+
+            elif command == "":
+                continue
+
+            elif command == "clear":
+                os.system("cls" if os.name == "nt" else "clear")
+
+            elif command == "version":
+                print(f"SHANTER v{VERSION}")
 
             else:
-
-                print("\n==============================")
-                print(f"Logged in as: {state.username}")
-                print("==============================")
-                print("1. Search Users")
-                print("2. Chat")
-                print("3. Logout")
-
-                choice = input("\nChoice: ").strip()
-
-                if choice == "1":
-                    search_users(client_socket, response_manager)
-
-                elif choice == "2":
-                    chat(client_socket, response_manager)
-
-                elif choice == "3":
-                    packet = {
-                        "type": PacketType.LOGOUT,
-                        "payload": {},
-                    }
-
-                    send_packet(client_socket, packet)
-
-                    response = response_manager.wait()
-
-                    print(f"\n{response['payload']['message']}\n")
-
-                    state.logged_in = False
-                    state.username = None
-
-                else:
-                    print("\nInvalid choice.\n")
+                print("Unknown command. Type 'help'.")
 
     finally:
         client_socket.close()

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shanter"
+version = "1.0.0"
+description = "Cross-platform terminal chat application"
+readme = "README.md"
+requires-python = ">=3.11"
+
+authors = [
+    {name = "Shreyash Dongare"}
+]
+
+dependencies = [
+    "bcrypt"
+]
+
+[project.scripts]
+shanter = "client.cli:main"
+
+[tool.setuptools]
+packages = [
+    "client",
+    "common",
+    "server",
+]

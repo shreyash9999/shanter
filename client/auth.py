@@ -49,10 +49,11 @@ def login(client_socket, response_manager):
     return response
 
 
-def search_users(client_socket, response_manager):
+def search_users(client_socket, response_manager, query=None):
     print("\n=== Search Users ===")
 
-    query = input("Search: ").strip()
+    if query is None:
+        query = input("Search: ").strip()
 
     packet = {
         "type": PacketType.SEARCH_USER,
@@ -60,6 +61,25 @@ def search_users(client_socket, response_manager):
             "query": query,
         },
     }
+
+    send_packet(client_socket, packet)
+
+    response = response_manager.wait()
+
+    payload = response.get("payload", {})
+
+    print(f"\n{payload.get('message', '')}")
+
+    users = payload.get("users", [])
+
+    if users:
+        print("\nUsers:")
+        for user in users:
+            print(f"- {user}")
+    else:
+        print("No users found.")
+
+    print()
 
     send_packet(client_socket, packet)
 
