@@ -21,3 +21,5 @@ data/*.db
 
 # Environment Variables
 .env
+
+*.egg-info/
