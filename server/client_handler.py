@@ -2,8 +2,16 @@ from common.protocol import PacketType, success_packet
 from common.utils import receive_packet, send_packet
 
 
-def handle_client(client_socket, client_address, auth_handler):
+def handle_client(
+    client_socket,
+    client_address,
+    auth_handler,
+    message_handler,
+    session_manager,
+):
     print(f"[CONNECTED] {client_address}")
+
+    current_user = None
 
     try:
         while True:
@@ -31,9 +39,37 @@ def handle_client(client_socket, client_address, auth_handler):
                     password=password,
                 )
 
+                if response["type"] == PacketType.SUCCESS:
+                    current_user = username
+                    session_manager.add_session(
+                        username,
+                        client_socket,
+                    )
+
+                    print(f"[LOGIN] {username} connected")
+
             elif packet_type == PacketType.SEARCH_USER:
                 query = payload.get("query", "")
+
                 response = auth_handler.handle_search_users(query)
+
+            elif packet_type == PacketType.MESSAGE:
+                recipient = payload.get("to", "")
+                message = payload.get("message", "")
+
+                response = message_handler.handle_message(
+                    sender=current_user,
+                    recipient=recipient,
+                    message=message,
+                )
+
+            elif packet_type == PacketType.LOGOUT:
+                if current_user is not None:
+                    session_manager.remove_session(current_user)
+                    print(f"[LOGOUT] {current_user}")
+                    current_user = None
+
+                response = auth_handler.handle_logout()
 
             else:
                 print(f"[{client_address}] {packet}")
@@ -45,5 +81,9 @@ def handle_client(client_socket, client_address, auth_handler):
         print(f"[ERROR] {client_address}: {error}")
 
     finally:
+        if current_user is not None:
+            session_manager.remove_session(current_user)
+            print(f"[LOGOUT] {current_user}")
+
         client_socket.close()
         print(f"[CLOSED] {client_address}")

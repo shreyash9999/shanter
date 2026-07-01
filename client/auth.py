@@ -1,8 +1,8 @@
 from common.protocol import PacketType
-from common.utils import send_packet, receive_packet
+from common.utils import send_packet
 
 
-def signup(client_socket):
+def signup(client_socket, response_manager):
     print("\n=== Sign Up ===")
 
     username = input("Username: ").strip()
@@ -18,13 +18,12 @@ def signup(client_socket):
 
     send_packet(client_socket, packet)
 
-    response = receive_packet(client_socket)
+    response = response_manager.wait()
 
     print(f"\n{response['payload']['message']}\n")
 
 
-
-def login(client_socket):
+def login(client_socket, response_manager):
     print("\n=== Login ===")
 
     username = input("Username: ").strip()
@@ -40,14 +39,17 @@ def login(client_socket):
 
     send_packet(client_socket, packet)
 
-    response = receive_packet(client_socket)
+    response = response_manager.wait()
 
     print(f"\n{response['payload']['message']}\n")
+
+    if response.get("type") == PacketType.SUCCESS:
+        response["payload"]["username"] = username
 
     return response
 
 
-def search_users(client_socket):
+def search_users(client_socket, response_manager):
     print("\n=== Search Users ===")
 
     query = input("Search: ").strip()
@@ -61,7 +63,7 @@ def search_users(client_socket):
 
     send_packet(client_socket, packet)
 
-    response = receive_packet(client_socket)
+    response = response_manager.wait()
 
     payload = response.get("payload", {})
 

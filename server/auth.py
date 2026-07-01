@@ -72,3 +72,7 @@ class AuthHandler:
             "Users found",
             users=users,
         )
+    
+
+    def handle_logout(self):
+        return success_packet("Logged out successfully")

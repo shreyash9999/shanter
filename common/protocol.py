@@ -3,6 +3,7 @@
 class PacketType:
     SIGNUP = "SIGNUP"
     LOGIN = "LOGIN"
+    LOGOUT = "LOGOUT"
 
     SEARCH_USER = "SEARCH_USER"
 
