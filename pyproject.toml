@@ -5,17 +5,45 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "shanter"
 version = "1.0.0"
-description = "Cross-platform terminal chat application"
-readme = "README.md"
+description = "A cross-platform terminal-based real-time chat application built with Python."
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.11"
 
 authors = [
-    {name = "Shreyash Dongare"}
+    { name = "Shreyash Dongare" }
+]
+
+license = { file = "LICENSE" }
+
+keywords = [
+    "chat",
+    "terminal",
+    "cli",
+    "messenger",
+    "tcp",
+    "socket",
+    "networking",
+    "python"
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Communications :: Chat"
 ]
 
 dependencies = [
     "bcrypt"
 ]
+
+[project.urls]
+Homepage = "https://github.com/shreyash9999/shanter"
+Repository = "https://github.com/shreyash9999/shanter"
+Issues = "https://github.com/shreyash9999/shanter/issues"
 
 [project.scripts]
 shanter = "client.cli:main"
