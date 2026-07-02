@@ -14,10 +14,7 @@ from client.group import (
     delete_group,
     list_groups,
 )
-from client.session import (
-    load_session,
-    save_session,
-)
+from client.group_chat import group_chat
 
 
 def print_help():
@@ -42,17 +39,7 @@ def start_shell():
     if not connection.connect():
         return
 
-    session = load_session()
-
-    last_username = session.get("last_username", "")
-
-    username = input(
-        f"Username [{last_username}]: "
-    ).strip()
-
-    if username == "":
-        username = last_username
-
+    username = input("Username: ").strip()
     password = input("Password: ")
 
     response = login(
@@ -66,8 +53,6 @@ def start_shell():
         print(response["payload"]["message"])
         connection.close()
         return
-
-    save_session(username)
 
     print("=" * 45)
     print("Welcome to SHANTER")
@@ -94,15 +79,13 @@ def start_shell():
                 connection.response_manager,
             )
 
-            payload = response.get("payload", {})
-            users = payload.get("users", [])
+            users = response.get("payload", {}).get("users", [])
 
             if users:
                 print("\nOnline Users\n")
 
                 for user in users:
                     print(f"• {user}")
-
             else:
                 print("No users online.")
 
@@ -148,17 +131,13 @@ group chat <name>
                     connection.response_manager,
                 )
 
-                groups = response.get("payload", {}).get(
-                    "groups",
-                    [],
-                )
+                groups = response.get("payload", {}).get("groups", [])
 
                 if groups:
                     print()
 
                     for group in groups:
                         print(f"• {group}")
-
                 else:
                     print("No groups found.")
 
@@ -199,7 +178,11 @@ group chat <name>
                 )
 
             elif action == "chat":
-                print("Group chat coming next.")
+                group_chat(
+                    connection.socket,
+                    connection.response_manager,
+                    group_name,
+                )
                 continue
 
             else:
@@ -213,6 +196,7 @@ group chat <name>
                 connection.socket,
                 connection.response_manager,
             )
+            print("Logged out.")
             break
 
         else:

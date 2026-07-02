@@ -202,6 +202,23 @@ class Database:
         return self.group_exists(name)
                 
 
+    def get_group_members(self, name: str):
+        group = self.group_exists(name)
+
+        if group is None:
+            return []
+
+        rows = self.fetch_all(
+            """
+            SELECT username
+            FROM group_members
+            WHERE group_id = ?
+            ORDER BY username
+            """,
+            (group["id"],),
+        )
+
+        return [row["username"] for row in rows]
 
         
 

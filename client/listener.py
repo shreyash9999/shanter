@@ -17,13 +17,18 @@ def start_listener(client_socket, response_manager):
                 sender = payload.get("from", "Unknown")
                 message = payload.get("message", "")
 
-                print("\n" + "=" * 40)
-                print(f"{sender}: {message}")
-                print("=" * 40)
+                group = payload.get("group")
 
+                print("\n" + "=" * 40)
+
+                if group:
+                    print(f"[{group}] {sender}")
+                else:
+                    print(sender)
+
+                print(message)
+                print("=" * 40)
             else:
-                print("Listener received:", packet)
-                print("LISTENER:", packet)
                 response_manager.put(packet)
 
         except (OSError, ConnectionResetError):

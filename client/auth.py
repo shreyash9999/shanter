@@ -65,19 +65,12 @@ def online_users(client_socket, response_manager):
     return response_manager.wait()
 
 def online_users(client_socket, response_manager):
-    print("CLIENT -> Sending ONLINE")
-
     packet = {
         "type": PacketType.ONLINE,
         "payload": {},
     }
 
     send_packet(client_socket, packet)
-
-    print("CLIENT -> Waiting...")
-
+    
     response = response_manager.wait()
-
-    print("CLIENT <-", response)
-
     return response

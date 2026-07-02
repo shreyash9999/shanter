@@ -22,7 +22,10 @@ def start_server():
         database=database,
         session_manager=session_manager,
     )
-    group_handler = GroupHandler(database)
+    group_handler = GroupHandler(
+    database=database,
+    session_manager=session_manager,
+    )
 
     print("Database initialized")
 

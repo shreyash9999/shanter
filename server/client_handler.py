@@ -54,12 +54,9 @@ def handle_client(
 
                 response = auth_handler.handle_search_users(query)
 
-            # elif packet_type == PacketType.ONLINE:
-            #     response = message_handler.handle_online_users()
             elif packet_type == PacketType.ONLINE:
-                print("SERVER -> ONLINE received")
                 response = message_handler.handle_online_users()
-                print("SERVER <-", response)
+
             elif packet_type == PacketType.GROUP_CREATE:
                 name = payload.get("name", "")
 
@@ -91,6 +88,16 @@ def handle_client(
                 name = payload.get("name", "")
 
                 response = group_handler.delete_group(name)
+
+            elif packet_type == PacketType.GROUP_MESSAGE:
+                group_name = payload.get("group", "")
+                message = payload.get("message", "")
+
+                response = group_handler.send_group_message(
+                    group_name=group_name,
+                    sender=current_user,
+                    message=message,
+                )
 
             elif packet_type == PacketType.MESSAGE:
                 recipient = payload.get("to", "")
