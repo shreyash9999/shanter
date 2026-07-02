@@ -1,182 +1,313 @@
 # SHANTER
 
-<p align="center">
-  <strong>A cross-platform terminal-based real-time chat application built with Python.</strong>
-</p>
-
-SHANTER is a lightweight terminal chat application that enables users to communicate in real time over TCP. It provides a simple command-line interface for registering accounts, authenticating users, searching for other users, and exchanging messages across Windows, macOS, and Linux.
-
----
-
-## ✨ Features
-
-- 🔐 Secure user registration with password hashing (`bcrypt`)
-- 👤 User authentication (login/logout)
-- 🔍 Search for registered users
-- 💬 Real-time one-to-one messaging
-- 🌍 Cross-platform support (Windows, macOS, Linux)
-- 🖥️ Interactive command-line interface
-- 📦 Installable as a Python package
-- ⚡ Lightweight TCP socket-based architecture
-
----
-
-## 📁 Project Structure
-
-```text
-shanter/
-├── client/        # Client application
-├── common/        # Shared protocol and utilities
-├── server/        # Server implementation
-├── tests/         # Tests
-├── data/          # SQLite database
-├── pyproject.toml
-├── README.md
-└── LICENSE
+``` text
+   _____ _    _          _   _ _______ ______ _____
+  / ____| |  | |   /\   | \ | |__   __|  ____|  __ \
+ | (___ | |__| |  /  \  |  \| |  | |  | |__  | |__) |
+  \___ \|  __  | / /\ \ | . ` |  | |  |  __| |  _  /
+  ____) | |  | |/ ____ \| |\  |  | |  | |____| | \ \
+ |_____/|_|  |_/_/    \_\_| \_|  |_|  |______|_|  \_\
 ```
 
----
+> **A cross-platform terminal-based real-time chat application for
+> developers, built with Python.**
 
-## 🚀 Installation
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-success)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-Clone the repository:
+**GitHub**\
+https://github.com/shreyash9999/shanter
 
-```bash
-git clone https://github.com/shreyash9999/shanter.git
-cd shanter
+**PyPI**\
+https://pypi.org/project/shanter/
+
+------------------------------------------------------------------------
+
+## Overview
+
+SHANTER is a terminal-first real-time chat application designed for
+developers who prefer working from the command line. It provides a
+lightweight, cross-platform chat experience with user authentication,
+private messaging, group conversations, and file transfer through a
+central server.
+
+The project focuses on clean architecture, maintainability, and
+simplicity while demonstrating practical networking concepts such as TCP
+sockets, framed JSON protocols, concurrent client handling, and
+persistent user management.
+
+------------------------------------------------------------------------
+
+## Features
+
+### Authentication
+
+-   User registration
+-   Secure password hashing
+-   Login / Logout
+
+### Messaging
+
+-   Private one-to-one messaging
+-   Online user discovery
+-   User search
+
+### Groups
+
+-   Create groups
+-   Join groups
+-   Leave groups
+-   Delete groups
+-   Group messaging
+
+### File Transfer
+
+-   Send files directly to online users
+-   Automatic download location
+-   Duplicate filename protection
+
+### Engineering
+
+-   Cross-platform support
+-   Structured JSON protocol
+-   SQLite persistence
+-   Multi-threaded server
+-   Logging
+-   Unit tests
+-   Ruff linting
+-   Packaged on PyPI
+
+------------------------------------------------------------------------
+
+## Installation
+
+### Install from PyPI
+
+``` bash
+pip install shanter
 ```
 
-Create and activate a virtual environment:
+### Requirements
 
-### macOS / Linux
+-   Python 3.11+
+-   Developed and tested using Python 3.11.5
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+------------------------------------------------------------------------
 
-### Windows
-
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-Install SHANTER:
-
-```bash
-pip install -e .
-```
-
----
-
-## ▶️ Running SHANTER
+## Quick Start
 
 ### Start the server
 
-```bash
-python3 -m server.main
+``` bash
+python -m server.main
 ```
 
 ### Start the client
 
-Open another terminal and run:
-
-```bash
-shanter
+``` bash
+shanter shell
 ```
 
----
+------------------------------------------------------------------------
 
-## 💻 Available Commands
+## Available Commands
 
-Once SHANTER starts, you can use the following commands:
+``` text
+register
 
-| Command | Description |
-|---------|-------------|
-| `register` | Create a new account |
-| `login` | Log in to an existing account |
-| `search` | Search for registered users |
-| `chat` | Start a conversation with another user |
-| `whoami` | Display the currently logged-in user |
-| `logout` | Log out of the current session |
-| `help` | Show available commands |
-| `exit` | Exit SHANTER |
+shell
 
----
-
-## 🏗️ Architecture
-
-```text
-          +----------------------+
-          |      Client CLI      |
-          +----------+-----------+
-                     |
-                     |
-              TCP Socket
-                     |
-                     |
-          +----------v-----------+
-          |    SHANTER Server    |
-          +----------+-----------+
-                     |
-             SQLite Database
+version
 ```
 
----
+Inside the interactive shell:
 
-## 🛠️ Technologies Used
+``` text
+online
 
-- Python 3.11+
-- TCP Sockets
-- SQLite
-- bcrypt
-- Threading
-- JSON-based communication protocol
+chat <username>
 
----
+group create <name>
+group join <name>
+group leave <name>
+group delete <name>
+group list
+group chat <name>
 
-## 🗺️ Roadmap
+send <filepath> <username>
 
-### Version 1.0
+help
 
-- ✅ User Registration
-- ✅ User Login
-- ✅ User Search
-- ✅ Real-time One-to-One Messaging
-- ✅ Interactive CLI
-- ✅ Cross-platform Support
+exit
+```
 
-### Planned for Future Releases
+------------------------------------------------------------------------
 
-- Group Chat
-- File Transfer
-- Online Presence
-- Message History
-- End-to-End Encryption
-- Rich Terminal User Interface
-- Notifications
+## Architecture
 
----
+``` text
+               SHANTER
 
-## 🤝 Contributing
+     +-----------------------+
+     |      CLI Client       |
+     +-----------------------+
+                |
+          TCP + JSON Protocol
+                |
+     +-----------------------+
+     |    SHANTER Server     |
+     +-----------------------+
+       |        |         |
+ Authentication Groups Messaging
+                |
+            SQLite Database
+```
 
-Contributions, ideas, and bug reports are welcome.
+------------------------------------------------------------------------
 
-If you discover a bug or have a feature request, please open an issue or submit a pull request.
+## Project Structure
 
----
+``` text
+shanter/
+│
+├── client/        Client application
+├── server/        Server implementation
+├── common/        Shared utilities and protocol
+├── tests/         Unit tests
+├── data/          SQLite database
+├── README.md
+├── pyproject.toml
+└── LICENSE
+```
 
-## 📄 License
+------------------------------------------------------------------------
+
+## Development
+
+Clone the repository:
+
+``` bash
+git clone https://github.com/shreyash9999/shanter.git
+cd shanter
+```
+
+Create a virtual environment:
+
+``` bash
+python -m venv .venv
+```
+
+Activate it:
+
+**macOS / Linux**
+
+``` bash
+source .venv/bin/activate
+```
+
+**Windows**
+
+``` powershell
+.venv\Scripts\activate
+```
+
+Install dependencies:
+
+``` bash
+pip install -e .
+```
+
+Run the server:
+
+``` bash
+python -m server.main
+```
+
+Run the client:
+
+``` bash
+shanter shell
+```
+
+------------------------------------------------------------------------
+
+## Testing
+
+Run the complete test suite:
+
+``` bash
+pytest
+```
+
+Run Ruff:
+
+``` bash
+ruff check .
+```
+
+------------------------------------------------------------------------
+
+## Technologies
+
+-   Python
+-   TCP Sockets
+-   SQLite
+-   Typer
+-   Pytest
+-   Ruff
+
+------------------------------------------------------------------------
+
+## Roadmap
+
+### Version 2.x
+
+-   [x] Authentication
+-   [x] Interactive CLI
+-   [x] Private messaging
+-   [x] Group management
+-   [x] Group chat
+-   [x] File transfer
+-   [x] Logging
+-   [x] Automated tests
+
+### Future
+
+-   [ ] Invite code system
+-   [ ] Message history
+-   [ ] End-to-end encryption
+-   [ ] Typing indicators
+-   [ ] Read receipts
+-   [ ] User profiles
+
+------------------------------------------------------------------------
+
+## Contributing
+
+Contributions are welcome.
+
+If you discover a bug or have an idea for an improvement, please open an
+issue before submitting a pull request.
+
+------------------------------------------------------------------------
+
+## License
 
 This project is licensed under the MIT License.
 
-See the `LICENSE` file for details.
+See the `LICENSE` file for the complete license text.
 
----
+------------------------------------------------------------------------
 
-## 👨‍💻 Author
+## Author
 
 **Shreyash Dongare**
 
-GitHub: https://github.com/shreyash9999
+-   GitHub: https://github.com/shreyash9999
+-   Project: https://github.com/shreyash9999/shanter
+
+------------------------------------------------------------------------
+
+If you found SHANTER useful, consider giving the repository a ⭐ on
+GitHub.
