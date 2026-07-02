@@ -7,6 +7,7 @@ def handle_client(
     client_address,
     auth_handler,
     message_handler,
+    group_handler,
     session_manager,
 ):
     print(f"[CONNECTED] {client_address}")
@@ -53,9 +54,43 @@ def handle_client(
 
                 response = auth_handler.handle_search_users(query)
 
+            # elif packet_type == PacketType.ONLINE:
+            #     response = message_handler.handle_online_users()
             elif packet_type == PacketType.ONLINE:
+                print("SERVER -> ONLINE received")
                 response = message_handler.handle_online_users()
+                print("SERVER <-", response)
+            elif packet_type == PacketType.GROUP_CREATE:
+                name = payload.get("name", "")
 
+                response = group_handler.create_group(
+                    name=name,
+                    owner=current_user,
+                )
+
+            elif packet_type == PacketType.GROUP_LIST:
+                response = group_handler.list_groups()
+
+            elif packet_type == PacketType.GROUP_JOIN:
+                name = payload.get("name", "")
+
+                response = group_handler.join_group(
+                    name=name,
+                    username=current_user,
+                )
+
+            elif packet_type == PacketType.GROUP_LEAVE:
+                name = payload.get("name", "")
+
+                response = group_handler.leave_group(
+                    name=name,
+                    username=current_user,
+                )
+
+            elif packet_type == PacketType.GROUP_DELETE:
+                name = payload.get("name", "")
+
+                response = group_handler.delete_group(name)
 
             elif packet_type == PacketType.MESSAGE:
                 recipient = payload.get("to", "")

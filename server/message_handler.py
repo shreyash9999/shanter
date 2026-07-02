@@ -7,6 +7,14 @@ class MessageHandler:
         self.database = database
         self.session_manager = session_manager
 
+    def handle_online_users(self):
+        users = self.session_manager.get_online_users()
+
+        return success_packet(
+            "Online users retrieved.",
+            users=users,
+        )
+
     def handle_message(
         self,
         sender: str,

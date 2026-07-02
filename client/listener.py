@@ -22,6 +22,8 @@ def start_listener(client_socket, response_manager):
                 print("=" * 40)
 
             else:
+                print("Listener received:", packet)
+                print("LISTENER:", packet)
                 response_manager.put(packet)
 
         except (OSError, ConnectionResetError):

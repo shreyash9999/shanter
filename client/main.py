@@ -1,4 +1,4 @@
-VERSION = "1.0.0"
+from common.version import VERSION
 
 import os
 import socket

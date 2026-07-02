@@ -1,11 +1,23 @@
 import os
-import threading
 
-from client.auth import online_users
+from client.auth import (
+    login,
+    logout,
+    online_users,
+)
 from client.chat import chat
 from client.connection import ClientConnection
-from client.listener import start_listener
-from client.session import current_user, is_logged_in
+from client.group import (
+    create_group,
+    join_group,
+    leave_group,
+    delete_group,
+    list_groups,
+)
+from client.session import (
+    load_session,
+    save_session,
+)
 
 
 def print_help():
@@ -25,26 +37,41 @@ exit                  Exit SHANTER
 
 
 def start_shell():
-    if not is_logged_in():
-        print("Please login first.")
-        return
-
     connection = ClientConnection()
 
     if not connection.connect():
         return
 
-    listener_thread = threading.Thread(
-        target=start_listener,
-        args=(connection.socket, connection.response_manager),
-        daemon=True,
+    session = load_session()
+
+    last_username = session.get("last_username", "")
+
+    username = input(
+        f"Username [{last_username}]: "
+    ).strip()
+
+    if username == "":
+        username = last_username
+
+    password = input("Password: ")
+
+    response = login(
+        connection.socket,
+        connection.response_manager,
+        username,
+        password,
     )
 
-    listener_thread.start()
+    if response["type"] != "SUCCESS":
+        print(response["payload"]["message"])
+        connection.close()
+        return
+
+    save_session(username)
 
     print("=" * 45)
     print("Welcome to SHANTER")
-    print(f"Logged in as: {current_user()}")
+    print(f"Logged in as: {username}")
     print("=" * 45)
 
     print_help()
@@ -86,30 +113,110 @@ def start_shell():
                 print("Usage: chat <username>")
                 continue
 
-            recipient = parts[1]
-
-            print("=" * 40)
-            print(f"Chat with {recipient}")
-            print("Type 'back' to leave the chat.")
-            print("=" * 40)
-
             chat(
                 connection.socket,
                 connection.response_manager,
-                recipient,
+                parts[1],
             )
-
-        elif command == "group":
-            print("Group commands coming soon.")
 
         elif command == "send":
             print("File transfer coming soon.")
 
+        elif command.startswith("group"):
+            parts = command.split()
+
+            if len(parts) < 2:
+                print(
+                    """
+Group Commands
+
+group create <name>
+group join <name>
+group leave <name>
+group list
+group delete <name>
+group chat <name>
+"""
+                )
+                continue
+
+            action = parts[1]
+
+            if action == "list":
+                response = list_groups(
+                    connection.socket,
+                    connection.response_manager,
+                )
+
+                groups = response.get("payload", {}).get(
+                    "groups",
+                    [],
+                )
+
+                if groups:
+                    print()
+
+                    for group in groups:
+                        print(f"• {group}")
+
+                else:
+                    print("No groups found.")
+
+                continue
+
+            if len(parts) != 3:
+                print(f"Usage: group {action} <group_name>")
+                continue
+
+            group_name = parts[2]
+
+            if action == "create":
+                response = create_group(
+                    connection.socket,
+                    connection.response_manager,
+                    group_name,
+                )
+
+            elif action == "join":
+                response = join_group(
+                    connection.socket,
+                    connection.response_manager,
+                    group_name,
+                )
+
+            elif action == "leave":
+                response = leave_group(
+                    connection.socket,
+                    connection.response_manager,
+                    group_name,
+                )
+
+            elif action == "delete":
+                response = delete_group(
+                    connection.socket,
+                    connection.response_manager,
+                    group_name,
+                )
+
+            elif action == "chat":
+                print("Group chat coming next.")
+                continue
+
+            else:
+                print("Unknown group command.")
+                continue
+
+            print(response["payload"]["message"])
+
         elif command == "exit":
+            logout(
+                connection.socket,
+                connection.response_manager,
+            )
             break
 
         else:
-            print("Unknown command. Type 'help'.")
+            print("Unknown command.")
 
     connection.close()
 

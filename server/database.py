@@ -4,6 +4,12 @@ from server.models import (
     DATABASE_NAME,
     CREATE_USERS_TABLE,
 )
+from server.models import (
+    DATABASE_NAME,
+    CREATE_USERS_TABLE,
+    CREATE_GROUPS_TABLE,
+    CREATE_GROUP_MEMBERS_TABLE,
+)
 
 
 class Database:
@@ -14,6 +20,8 @@ class Database:
 
     def initialize(self):
         self.cursor.execute(CREATE_USERS_TABLE)
+        self.cursor.execute(CREATE_GROUPS_TABLE)
+        self.cursor.execute(CREATE_GROUP_MEMBERS_TABLE)
         self.connection.commit()
 
     def execute(self, query, parameters=()):
@@ -71,3 +79,130 @@ class Database:
 
         rows = self.cursor.fetchall()
         return [row["username"] for row in rows]
+    
+
+    # -----------------------------
+    # Groups
+    # -----------------------------
+
+    def create_group(self, name: str, owner: str):
+        self.execute(
+            """
+            INSERT INTO groups (name, owner)
+            VALUES (?, ?)
+            """,
+            (name, owner),
+        )
+
+        group = self.fetch_one(
+            """
+            SELECT id
+            FROM groups
+            WHERE name = ?
+            """,
+            (name,),
+        )
+
+        self.execute(
+            """
+            INSERT INTO group_members (group_id, username)
+            VALUES (?, ?)
+            """,
+            (group["id"], owner),
+        )
+
+
+    def group_exists(self, name: str):
+        return self.fetch_one(
+            """
+            SELECT *
+            FROM groups
+            WHERE name = ?
+            """,
+            (name,),
+        )
+
+
+    def list_groups(self):
+        rows = self.fetch_all(
+            """
+            SELECT name
+            FROM groups
+            ORDER BY name
+            """
+        )
+
+        return [row["name"] for row in rows]
+
+
+    def join_group(self, name: str, username: str):
+        group = self.group_exists(name)
+
+        self.execute(
+            """
+            INSERT INTO group_members (group_id, username)
+            VALUES (?, ?)
+            """,
+            (group["id"], username),
+        )
+
+
+    def leave_group(self, name: str, username: str):
+        group = self.group_exists(name)
+
+        self.execute(
+            """
+            DELETE FROM group_members
+            WHERE group_id = ?
+            AND username = ?
+            """,
+            (group["id"], username),
+        )
+
+
+    def delete_group(self, name: str):
+        group = self.group_exists(name)
+
+        self.execute(
+            """
+            DELETE FROM group_members
+            WHERE group_id = ?
+            """,
+            (group["id"],),
+        )
+
+        self.execute(
+            """
+            DELETE FROM groups
+            WHERE id = ?
+            """,
+            (group["id"],),
+        )
+
+    def is_group_member(self, name: str, username: str):
+            group = self.group_exists(name)
+
+            if group is None:
+                return False
+
+            row = self.fetch_one(
+                """
+                SELECT *
+                FROM group_members
+                WHERE group_id = ?
+                AND username = ?
+                """,
+                (group["id"], username),
+            )
+
+            return row is not None
+
+
+    def get_group(self, name: str):
+        return self.group_exists(name)
+                
+
+
+        
+
+

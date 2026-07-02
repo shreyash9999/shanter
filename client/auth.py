@@ -27,12 +27,18 @@ def login(client_socket, response_manager, username, password):
 
     send_packet(client_socket, packet)
 
-    response = response_manager.wait()
+    return response_manager.wait()
 
-    if response.get("type") == PacketType.SUCCESS:
-        response["payload"]["username"] = username
 
-    return response
+def logout(client_socket, response_manager):
+    packet = {
+        "type": PacketType.LOGOUT,
+        "payload": {},
+    }
+
+    send_packet(client_socket, packet)
+
+    return response_manager.wait()
 
 
 def search_users(client_socket, response_manager, query):
@@ -57,3 +63,21 @@ def online_users(client_socket, response_manager):
     send_packet(client_socket, packet)
 
     return response_manager.wait()
+
+def online_users(client_socket, response_manager):
+    print("CLIENT -> Sending ONLINE")
+
+    packet = {
+        "type": PacketType.ONLINE,
+        "payload": {},
+    }
+
+    send_packet(client_socket, packet)
+
+    print("CLIENT -> Waiting...")
+
+    response = response_manager.wait()
+
+    print("CLIENT <-", response)
+
+    return response

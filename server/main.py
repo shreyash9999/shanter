@@ -8,6 +8,7 @@ from server.client_handler import handle_client
 from server.database import Database
 from server.message_handler import MessageHandler
 from server.session_manager import SessionManager
+from server.group_handler import GroupHandler
 
 
 def start_server():
@@ -21,6 +22,7 @@ def start_server():
         database=database,
         session_manager=session_manager,
     )
+    group_handler = GroupHandler(database)
 
     print("Database initialized")
 
@@ -44,6 +46,7 @@ def start_server():
                 client_address,
                 auth_handler,
                 message_handler,
+                group_handler,
                 session_manager,
             ),
             daemon=True,
