@@ -60,7 +60,7 @@ def register():
 
 @app.command()
 def shell():
-    """Start SHANTER."""
+    """Start the interactive SHANTER shell."""
 
     start_shell()
 

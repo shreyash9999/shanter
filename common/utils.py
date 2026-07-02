@@ -13,12 +13,18 @@ def bytes_to_packet(data: bytes) -> dict:
     return json.loads(data.decode(ENCODING))
 
 
-def send_packet(sock: socket, packet: dict) -> None:
-    payload = packet_to_bytes(packet)
+def send_packet(sock: socket, packet: dict) -> bool:
+    try:
+        payload = packet_to_bytes(packet)
 
-    header = struct.pack("!I", len(payload))
+        header = struct.pack("!I", len(payload))
 
-    sock.sendall(header + payload)
+        sock.sendall(header + payload)
+
+        return True
+
+    except (BrokenPipeError, ConnectionResetError, OSError):
+        return False
 
 
 def receive_packet(sock: socket) -> dict | None:

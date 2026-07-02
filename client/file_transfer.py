@@ -5,6 +5,9 @@ from common.protocol import PacketType
 from common.utils import send_packet
 
 
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
+
 def send_file(
     client_socket,
     response_manager,
@@ -21,6 +24,10 @@ def send_file(
         print("Not a valid file.")
         return
 
+    if path.stat().st_size > MAX_FILE_SIZE:
+        print("File exceeds the 10 MB limit.")
+        return
+
     with open(path, "rb") as f:
         encoded_data = base64.b64encode(
             f.read()
@@ -35,10 +42,12 @@ def send_file(
         },
     }
 
-    send_packet(
+    if not send_packet(
         client_socket,
         packet,
-    )
+    ):
+        print("Connection lost.")
+        return
 
     response = response_manager.wait()
 

@@ -3,10 +3,6 @@ import sqlite3
 from server.models import (
     DATABASE_NAME,
     CREATE_USERS_TABLE,
-)
-from server.models import (
-    DATABASE_NAME,
-    CREATE_USERS_TABLE,
     CREATE_GROUPS_TABLE,
     CREATE_GROUP_MEMBERS_TABLE,
 )

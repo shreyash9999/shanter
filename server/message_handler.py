@@ -33,14 +33,7 @@ class MessageHandler:
         if not self.database.username_exists(recipient):
             return error_packet("User does not exist")
 
-        print("=" * 40)
-        print("Sender:", sender)
-        print("Recipient:", recipient)
-        print("Online users:", self.session_manager.get_online_users())
-
         recipient_socket = self.session_manager.get_socket(recipient)
-        print("Recipient socket:", recipient_socket)
-        print("=" * 40)
 
         if recipient_socket is None:
             return error_packet("User is offline")
@@ -53,10 +46,18 @@ class MessageHandler:
             },
         }
 
-        send_packet(recipient_socket, packet)
+        if not send_packet(
+            recipient_socket,
+            packet,
+        ):
+            self.session_manager.remove_session(recipient)
 
-        return success_packet("Message sent")
-    
+            return error_packet(
+                "User disconnected."
+            )
+
+        return success_packet("Message sent.")
+
     def handle_file(
         self,
         sender: str,
@@ -86,9 +87,16 @@ class MessageHandler:
             },
         }
 
-        send_packet(
+        if not send_packet(
             recipient_socket,
             packet,
-        )
+        ):
+            self.session_manager.remove_session(recipient)
 
-        return success_packet("File sent successfully.")
+            return error_packet(
+                "User disconnected."
+            )
+
+        return success_packet(
+            "File sent successfully."
+        )
