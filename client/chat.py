@@ -2,17 +2,15 @@ from common.protocol import PacketType
 from common.utils import send_packet
 
 
-def chat(client_socket, response_manager, recipient=None):
-    print("\n=== Chat ===")
-
-    if recipient is None:
-        recipient = input("Recipient: ").strip()
+def chat(client_socket, response_manager, recipient):
+    """
+    Start a private chat session with a user.
+    """
 
     while True:
         message = input("You> ").strip()
 
         if message.lower() in {"exit", "quit", "back"}:
-            print("Leaving chat...\n")
             break
 
         if not message:

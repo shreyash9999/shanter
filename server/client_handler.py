@@ -53,6 +53,10 @@ def handle_client(
 
                 response = auth_handler.handle_search_users(query)
 
+            elif packet_type == PacketType.ONLINE:
+                response = message_handler.handle_online_users()
+
+
             elif packet_type == PacketType.MESSAGE:
                 recipient = payload.get("to", "")
                 message = payload.get("message", "")

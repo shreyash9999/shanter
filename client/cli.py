@@ -1,5 +1,29 @@
 import typer
 
+from client.connection import ClientConnection
+from client.auth import signup, login
+
+from client.auth import (
+    signup,
+    login as login_user,
+    search_users,
+)
+from client.session import save_session
+from common.protocol import PacketType
+
+from client.auth import online_users
+
+from client.session import (
+    save_session,
+    load_session,
+    clear_session,
+    current_user,
+    is_logged_in,
+)
+
+from client.shell import start_shell
+
+
 VERSION = "1.0.0"
 
 app = typer.Typer(
@@ -15,6 +39,19 @@ group_app = typer.Typer(
 app.add_typer(group_app, name="group")
 
 
+def get_connection():
+    """
+    Creates a connection to the SHANTER server.
+    Returns a ClientConnection object or None if connection fails.
+    """
+    connection = ClientConnection()
+
+    if not connection.connect():
+        return None
+
+    return connection
+
+
 # ==========================================================
 # Main Commands
 # ==========================================================
@@ -22,52 +59,219 @@ app.add_typer(group_app, name="group")
 @app.command()
 def register():
     """Register a new account."""
-    typer.secho(
-        "Register is not implemented yet.",
-        fg=typer.colors.YELLOW,
+
+    connection = get_connection()
+
+    if connection is None:
+        return
+
+    username = typer.prompt("Username")
+
+    password = typer.prompt(
+        "Password",
+        hide_input=True,
     )
 
+    response = signup(
+        connection.socket,
+        connection.response_manager,
+        username,
+        password,
+    )
+
+    payload = response.get("payload", {})
+
+    typer.secho(
+        payload.get("message", ""),
+        fg=(
+            typer.colors.GREEN
+            if response.get("type") == PacketType.SUCCESS
+            else typer.colors.RED
+        ),
+    )
+
+    connection.close()
 
 @app.command()
 def login():
     """Login to your account."""
-    typer.secho(
-        "Login is not implemented yet.",
-        fg=typer.colors.YELLOW,
+
+    connection = get_connection()
+
+    if connection is None:
+        return
+
+    username = typer.prompt("Username")
+
+    password = typer.prompt(
+        "Password",
+        hide_input=True,
     )
 
+    response = login_user(
+        connection.socket,
+        connection.response_manager,
+        username,
+        password,
+    )
+
+    payload = response.get("payload", {})
+
+    if response.get("type") == PacketType.SUCCESS:
+        save_session(username)
+
+    typer.secho(
+        payload.get("message", ""),
+        fg=(
+            typer.colors.GREEN
+            if response.get("type") == PacketType.SUCCESS
+            else typer.colors.RED
+        ),
+    )
+
+    connection.close()
 
 @app.command()
 def logout():
     """Logout from your account."""
+
+    if not is_logged_in():
+        typer.secho(
+            "You are not logged in.",
+            fg=typer.colors.RED,
+        )
+        return
+
+    connection = get_connection()
+
+    if connection is None:
+        return
+
+    from common.protocol import PacketType
+    from common.utils import send_packet
+
+    packet = {
+        "type": PacketType.LOGOUT,
+        "payload": {},
+    }
+
+    send_packet(connection.socket, packet)
+
+    response = connection.response_manager.wait()
+
+    payload = response.get("payload", {})
+
+    clear_session()
+
     typer.secho(
-        "Logout is not implemented yet.",
-        fg=typer.colors.YELLOW,
+        payload.get("message", "Logged out."),
+        fg=typer.colors.GREEN,
     )
+
+    connection.close()
 
 
 @app.command()
 def whoami():
     """Show the currently logged-in user."""
+
+    if not is_logged_in():
+        typer.secho(
+            "You are not logged in.",
+            fg=typer.colors.RED,
+        )
+        return
+
     typer.secho(
-        "Whoami is not implemented yet.",
-        fg=typer.colors.YELLOW,
+        f"Logged in as: {current_user()}",
+        fg=typer.colors.GREEN,
     )
 
 
 @app.command()
 def online():
     """Show online users."""
-    typer.secho(
-        "Online is not implemented yet.",
-        fg=typer.colors.YELLOW,
+
+    if not is_logged_in():
+        typer.secho(
+            "Please login first.",
+            fg=typer.colors.RED,
+        )
+        return
+
+    connection = get_connection()
+
+    if connection is None:
+        return
+
+    response = online_users(
+        connection.socket,
+        connection.response_manager,
     )
+
+    payload = response.get("payload", {})
+
+    users = payload.get("users", [])
+
+    if users:
+        typer.secho(
+            "\nOnline Users:",
+            fg=typer.colors.GREEN,
+        )
+
+        for user in users:
+            typer.echo(f"• {user}")
+    else:
+        typer.secho(
+            "No users are online.",
+            fg=typer.colors.YELLOW,
+        )
+
+    connection.close()
 
 
 @app.command()
 def search(username: str):
     """Search for a user."""
-    typer.echo(f"Searching for '{username}'")
+
+    if not is_logged_in():
+        typer.secho(
+            "Please login first.",
+            fg=typer.colors.RED,
+        )
+        return
+
+    connection = get_connection()
+
+    if connection is None:
+        return
+
+    response = search_users(
+        connection.socket,
+        connection.response_manager,
+        username,
+    )
+
+    payload = response.get("payload", {})
+
+    typer.secho(
+        payload.get("message", ""),
+        fg=(
+            typer.colors.GREEN
+            if response.get("type") == PacketType.SUCCESS
+            else typer.colors.RED
+        ),
+    )
+
+    users = payload.get("users", [])
+
+    if users:
+        typer.echo()
+
+        for user in users:
+            typer.echo(f"• {user}")
+
+    connection.close()
 
 
 @app.command()
@@ -86,6 +290,13 @@ def send(filepath: str, username: str):
 def version():
     """Show SHANTER version."""
     typer.echo(f"SHANTER v{VERSION}")
+
+
+@app.command()
+def shell():
+    """Start the interactive SHANTER shell."""
+
+    start_shell()
 
 
 # ==========================================================

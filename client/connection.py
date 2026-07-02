@@ -1,0 +1,37 @@
+import socket
+import threading
+
+from client.listener import start_listener
+from client.response_manager import ResponseManager
+
+from common.constants import SERVER_HOST, SERVER_PORT
+
+
+class ClientConnection:
+    def __init__(self):
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.response_manager = ResponseManager()
+        self.listener_thread = None
+
+    def connect(self):
+        try:
+            self.socket.connect((SERVER_HOST, SERVER_PORT))
+        except ConnectionRefusedError:
+            print("\n❌ Could not connect to the SHANTER server.")
+            print(f"Expected server: {SERVER_HOST}:{SERVER_PORT}")
+            print("Start the server first using:")
+            print("python3 -m server.main\n")
+            return False
+
+        self.listener_thread = threading.Thread(
+            target=start_listener,
+            args=(self.socket, self.response_manager),
+            daemon=True,
+        )
+
+        self.listener_thread.start()
+
+        return True
+
+    def close(self):
+        self.socket.close()
