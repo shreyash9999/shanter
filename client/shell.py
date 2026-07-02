@@ -15,6 +15,7 @@ from client.group import (
     list_groups,
 )
 from client.group_chat import group_chat
+from client.file_transfer import send_file
 
 
 def print_help():
@@ -102,24 +103,40 @@ def start_shell():
                 parts[1],
             )
 
-        elif command == "send":
-            print("File transfer coming soon.")
+        elif command.startswith("send"):
 
+            #print(">>> SEND COMMAND DETECTED <<<")
+
+            parts = command.split(maxsplit=2)
+
+            if len(parts) != 3:
+                print("Usage: send <filepath> <username>")
+                continue
+
+            filepath = parts[1]
+            recipient = parts[2]
+
+            send_file(
+                connection.socket,
+                connection.response_manager,
+                recipient,
+                filepath,
+            )
         elif command.startswith("group"):
             parts = command.split()
 
             if len(parts) < 2:
                 print(
                     """
-Group Commands
+                Group Commands
 
-group create <name>
-group join <name>
-group leave <name>
-group list
-group delete <name>
-group chat <name>
-"""
+                group create <name>
+                group join <name>
+                group leave <name>
+                group list
+                group delete <name>
+                group chat <name>
+                """
                 )
                 continue
 

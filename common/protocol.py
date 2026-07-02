@@ -15,6 +15,7 @@ class PacketType:
     GROUP_MESSAGE = "GROUP_MESSAGE"
 
     MESSAGE = "MESSAGE"
+    FILE = "FILE"
 
     SUCCESS = "SUCCESS"
     ERROR = "ERROR"

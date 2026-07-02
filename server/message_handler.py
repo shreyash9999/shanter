@@ -56,3 +56,39 @@ class MessageHandler:
         send_packet(recipient_socket, packet)
 
         return success_packet("Message sent")
+    
+    def handle_file(
+        self,
+        sender: str,
+        recipient: str,
+        filename: str,
+        data: str,
+    ):
+        recipient = recipient.strip()
+
+        if not recipient:
+            return error_packet("Recipient cannot be empty")
+
+        if not self.database.username_exists(recipient):
+            return error_packet("User does not exist")
+
+        recipient_socket = self.session_manager.get_socket(recipient)
+
+        if recipient_socket is None:
+            return error_packet("User is offline")
+
+        packet = {
+            "type": PacketType.FILE,
+            "payload": {
+                "from": sender,
+                "filename": filename,
+                "data": data,
+            },
+        }
+
+        send_packet(
+            recipient_socket,
+            packet,
+        )
+
+        return success_packet("File sent successfully.")

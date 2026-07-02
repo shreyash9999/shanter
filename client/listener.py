@@ -1,3 +1,5 @@
+import base64
+from pathlib import Path
 from common.protocol import PacketType
 from common.utils import receive_packet
 
@@ -12,6 +14,30 @@ def start_listener(client_socket, response_manager):
 
             packet_type = packet.get("type")
             payload = packet.get("payload", {})
+
+            if packet_type == PacketType.FILE:
+                sender = payload.get("from", "Unknown")
+                filename = payload.get("filename")
+                data = payload.get("data")
+
+                download_dir = Path.home() / "Downloads" / "Shanter"
+                download_dir.mkdir(
+                    parents=True,
+                    exist_ok=True,
+                )
+
+                filepath = download_dir / filename
+
+                with open(filepath, "wb") as f:
+                    f.write(
+                        base64.b64decode(data)
+                    )
+
+                print("\n" + "=" * 40)
+                print("📁 File received")
+                print(f"From: {sender}")
+                print(f"Saved to: {filepath}")
+                print("=" * 40)
 
             if packet_type == PacketType.MESSAGE:
                 sender = payload.get("from", "Unknown")

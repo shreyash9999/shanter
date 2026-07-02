@@ -10,8 +10,6 @@ def handle_client(
     group_handler,
     session_manager,
 ):
-    print(f"[CONNECTED] {client_address}")
-
     current_user = None
 
     try:
@@ -107,6 +105,18 @@ def handle_client(
                     sender=current_user,
                     recipient=recipient,
                     message=message,
+                )
+
+            elif packet_type == PacketType.FILE:
+                recipient = payload.get("to", "")
+                filename = payload.get("filename", "")
+                data = payload.get("data", "")
+
+                response = message_handler.handle_file(
+                    sender=current_user,
+                    recipient=recipient,
+                    filename=filename,
+                    data=data,
                 )
 
             elif packet_type == PacketType.LOGOUT:
