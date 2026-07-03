@@ -1,9 +1,8 @@
 import os
 
-
 SERVER_HOST = os.getenv(
-    "SHANTER_SERVER_HOST",
-    "127.0.0.1",
+    "SHANTER_BIND_HOST",
+    "0.0.0.0",
 )
 
 SERVER_PORT = int(

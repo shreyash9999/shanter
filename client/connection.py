@@ -5,7 +5,7 @@ from client.auth import login
 from client.listener import start_listener
 from client.response_manager import ResponseManager
 
-from common.constants import SERVER_HOST, SERVER_PORT
+from common.config import SERVER_HOST, SERVER_PORT
 from common.protocol import PacketType
 
 
