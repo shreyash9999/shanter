@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shanter"
-version = "1.0.0"
+version = "2.0.0"
 description = "A cross-platform terminal-based real-time chat application built with Python."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.11"
